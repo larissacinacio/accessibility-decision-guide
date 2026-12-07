@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessibility Decision Guide – General Tree (Draft)</title>
+  <style>
+    /* ---------- Grayscale draft palette ---------- */
+    :root {
+      --ink: #111111;
+      --grey-dark: #444444;
+      --grey: #767676;        /* 4.5:1 on white: minimum for small text */
+      --grey-line: #bdbdbd;
+      --grey-light: #ebebeb;
+      --grey-bg: #f5f5f5;
+      --white: #ffffff;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 1.125rem;
+      line-height: 1.55;
+      color: var(--ink);
+      background: var(--white);
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--ink);
+      color: var(--white);
+      padding: 0.5rem 1rem;
+      z-index: 10;
+    }
+    .skip-link:focus { left: 1rem; top: 1rem; }
+
+    header {
+      border-bottom: 2px solid var(--ink);
+      padding: 1rem 1.5rem;
+    }
+    .hub-name {
+      margin: 0;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--grey-dark);
+    }
+    header h1 {
+      margin: 0.25rem 0 0;
+      font-size: 1.75rem;
+      line-height: 1.25;
+    }
+
+    .draft-banner {
+      background: var(--grey-light);
+      border-bottom: 1px solid var(--grey-line);
+      padding: 0.5rem 1.5rem;
+      font-size: 0.95rem;
+    }
+
+    main {
+      max-width: 44rem;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    /* ---------- Step card ---------- */
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      font-size: 0.95rem;
+      color: var(--grey-dark);
+      margin-bottom: 0.75rem;
+    }
+    .meta strong { color: var(--ink); }
+
+    .card {
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+    .card.kind-stop {
+      border-width: 5px;
+      border-style: double;
+    }
+
+    .kind-label {
+      display: inline-block;
+      margin: 0 0 0.5rem;
+      padding: 0.15rem 0.6rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+    }
+    .card.kind-route {
+      border-style: dashed;
+    }
+    .kind-stop .kind-label {
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    #step-heading {
+      margin: 0 0 0.5rem;
+      font-size: 1.6rem;
+      line-height: 1.3;
+    }
+    #step-heading:focus { outline: none; }
+    #step-heading:focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 4px;
+    }
+
+    .help {
+      margin: 0 0 1.25rem;
+      color: var(--grey-dark);
+    }
+
+    .note {
+      margin: 1rem 0 0;
+      padding: 0.75rem 1rem;
+      background: var(--grey-bg);
+      border-left: 4px solid var(--ink);
+    }
+
+    .steps { margin: 0 0 1rem; padding-left: 1.5rem; }
+    .steps li { margin-bottom: 0.4rem; }
+
+    .basics {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--grey-line);
+    }
+    .basics h3 { margin: 0 0 0.5rem; font-size: 1.15rem; }
+
+    /* ---------- Buttons ---------- */
+    .options {
+      display: grid;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    @media (min-width: 34rem) {
+      .options.two { grid-template-columns: 1fr 1fr; }
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+    button:focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 3px;
+    }
+
+    .choice {
+      display: block;
+      width: 100%;
+      min-height: 3.5rem;
+      padding: 0.9rem 1.1rem;
+      text-align: left;
+      background: var(--white);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+    }
+    .choice:hover { background: var(--grey-light); }
+    .choice .label { display: block; font-weight: 700; font-size: 1.2rem; }
+    .choice .detail { display: block; font-size: 0.98rem; color: var(--grey-dark); }
+
+    .primary {
+      margin-top: 1rem;
+      min-height: 3rem;
+      padding: 0.75rem 1.25rem;
+      background: var(--ink);
+      color: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      font-weight: 700;
+    }
+    .primary:hover { background: var(--grey-dark); }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+    .secondary {
+      min-height: 2.75rem;
+      padding: 0.5rem 1rem;
+      background: var(--white);
+      color: var(--ink);
+      border: 2px solid var(--grey-dark);
+      border-radius: var(--radius);
+    }
+    .secondary:hover { background: var(--grey-light); }
+    .secondary:disabled {
+      color: var(--grey);
+      border-color: var(--grey-line);
+      cursor: not-allowed;
+      background: var(--white);
+    }
+
+    /* ---------- Answer history ---------- */
+    .history {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 2px solid var(--ink);
+    }
+    .history h2 { font-size: 1.2rem; margin: 0 0 0.5rem; }
+    .history ol { margin: 0; padding-left: 1.5rem; }
+    .history li { margin-bottom: 0.35rem; }
+    .history .q { color: var(--grey-dark); }
+
+    .placeholder {
+      background: var(--grey-light);
+      padding: 0 0.25rem;
+      border: 1px dashed var(--grey-dark);
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    footer {
+      max-width: 44rem;
+      margin: 2rem auto 0;
+      padding: 1rem 1.5rem 2rem;
+      font-size: 0.9rem;
+      color: var(--grey-dark);
+      border-top: 1px solid var(--grey-line);
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#guide">Skip to the guide</a>
+
+  <header>
+    <p class="hub-name">Accessibility Hub</p>
+    <h1>Decision guide: what do I do with my content?</h1>
+  </header>
+
+  <div class="draft-banner" role="note">
+    <strong>Draft.</strong> Do not use this guide for real decisions yet.
+    Text in dashed boxes is a placeholder.
+  </div>
+
+  <main id="guide" tabindex="-1">
+    <div class="meta" aria-label="Where you are">
+      <span>Part: <strong id="tree-name"></strong></span>
+      <span id="step-count"></span>
+    </div>
+
+    <section id="card" class="card" aria-labelledby="step-heading">
+      <!-- Filled by script -->
+    </section>
+
+    <div class="nav">
+      <button type="button" class="secondary" id="back-btn">&larr; Back</button>
+      <button type="button" class="secondary" id="restart-btn">Start over</button>
+    </div>
+
+    <section class="history" id="history" aria-labelledby="history-heading" hidden>
+      <h2 id="history-heading">Your answers so far</h2>
+      <ol id="history-list"></ol>
+    </section>
+  </main>
+
+  <footer>
+    Accessibility Hub · Draft v2 (general tree only) · Questions? Contact <span class="placeholder">[named person]</span>.
+  </footer>
+
+  <script>
+    /* =========================================================
+       DECISION TREE DATA
+       Edit the text here. The page builds itself from this object.
+
+       Question node:
+         { type: "question", tree, title, help, options: [ { label, detail, next } ] }
+       Result node:
+         { type: "result", tree, kind: "action" | "stop", title,
+           steps: [...], note, basics: true/false,
+           next: { label, to } }   <- optional "continue" button
+       ========================================================= */
+
+    const START = "start";
+
+    const BASICS = [
+      "Use real headings (Heading 1, Heading 2) in order.",
+      "Add alt text to each image.",
+      "Use strong contrast between text and background.",
+      "Write link text that says where the link goes. Do not write \"click here.\"",
+      "Check the reading order.",
+      "Add captions to videos."
+    ];
+
+    const YES = "Yes";
+    const NO = "No";
+
+    function routeTo(guide, note) {
+      return {
+        type: "result",
+        tree: "New content",
+        kind: "route",
+        title: "Use the " + guide + " guide",
+        steps: [
+          "The " + guide + " guide is not ready yet.",
+          "For now, apply the basics below.",
+          "If you are not sure, contact [named person]."
+        ],
+        note: note,
+        basics: true,
+        next: { label: "Next: final check", to: "check" }
+      };
+    }
+
+    const nodes = {
+      /* ---------- Q0: Start ---------- */
+      start: {
+        type: "question",
+        tree: "Getting started",
+        title: "Does this content already exist?",
+        help: "Content is anything you share: a flyer, a fact sheet, slides, a video, a web page, or a social media post.",
+        options: [
+          { label: YES, detail: "It exists already", next: "r_existing" },
+          { label: NO, detail: "I am making something new", next: "q1" }
+        ]
+      },
+      r_existing: {
+        type: "result",
+        tree: "Getting started",
+        kind: "route",
+        title: "Use the \"Where to start\" guide",
+        steps: [
+          "Existing content has its own guide. It helps you decide what to fix first.",
+          "That guide is not ready yet.",
+          "For help with existing content, contact [named person]."
+        ]
+      },
+
+      /* ---------- Q1: Screen or print ---------- */
+      q1: {
+        type: "question",
+        tree: "New content",
+        title: "Will people see it on a screen?",
+        help: "For example: on a website, in an email, in an online course, in a shared folder, or on social media.",
+        options: [
+          { label: YES, next: "q2" },
+          { label: NO, detail: "It is for print only", next: "r_print" }
+        ]
+      },
+      r_print: {
+        type: "result",
+        tree: "New content",
+        kind: "action",
+        title: "Print only: keep an accessible original",
+        steps: [
+          "Save the original file (Word, PowerPoint, or Canva).",
+          "Make the original file accessible. Use the basics below.",
+          "If someone asks for a different format, give it to them."
+        ],
+        note: "Printed materials often go online later. An accessible original saves work.",
+        basics: true
+      },
+
+      /* ---------- Q2: Web page or file ---------- */
+      q2: {
+        type: "question",
+        tree: "New content",
+        title: "Can it be a web page or an email instead of a file?",
+        help: "A file is a PDF, a Word document, or a slide deck. Web pages and emails are easier to make accessible. If you are making a video, an audio file, or a social media post, choose No.",
+        options: [
+          { label: YES, next: "r_web" },
+          { label: NO, detail: "It must be a file or another format", next: "q3" }
+        ]
+      },
+      r_web: {
+        type: "result",
+        tree: "New content",
+        kind: "action",
+        title: "Make it a web page or an email",
+        steps: [
+          "Build it in WordPress or in your email platform.",
+          "Use the built-in headings. Do not make text big and bold by hand.",
+          "Apply the basics below."
+        ],
+        basics: true,
+        next: { label: "Next: final check", to: "check" }
+      },
+
+      /* ---------- Q3: Format ---------- */
+      q3: {
+        type: "question",
+        tree: "New content",
+        title: "What are you making?",
+        help: "Choose the closest match.",
+        options: [
+          { label: "Slides or a presentation", next: "rt_slides" },
+          { label: "A Word document", next: "rt_word" },
+          { label: "A PDF", next: "rt_pdf" },
+          { label: "A video or audio file", next: "rt_media" },
+          { label: "A social media post", next: "rt_social" },
+          { label: "A form or a survey", next: "rt_forms" }
+        ]
+      },
+      rt_slides: routeTo("presentations", "Agents often reuse slides. Make the file accessible even for a live talk."),
+      rt_word: routeTo("Word documents"),
+      rt_pdf: routeTo("PDF", "Before you make a PDF, ask: can this be a web page or an email instead?"),
+      rt_media: routeTo("video and audio", "Videos need captions. Audio needs a transcript."),
+      rt_social: routeTo("social media"),
+      rt_forms: routeTo("forms and surveys", "Forms are high priority. People use forms to get services."),
+
+      /* ---------- Q4: Final check ---------- */
+      check: {
+        type: "question",
+        tree: "Final check",
+        title: "Before you publish: does the accessibility checker show zero errors?",
+        help: "Word and PowerPoint: Review > Check Accessibility. For web pages, email, and other formats, ask [named person] which checker to use.",
+        options: [
+          { label: YES, next: "r_publish" },
+          { label: NO, next: "fix" }
+        ]
+      },
+      fix: {
+        type: "question",
+        tree: "Final check",
+        title: "Can you fix the errors yourself?",
+        help: "The checker explains each error and how to fix it.",
+        options: [
+          { label: YES, next: "r_fixloop" },
+          { label: NO, next: "r_contact" }
+        ]
+      },
+      r_fixloop: {
+        type: "result",
+        tree: "Final check",
+        kind: "action",
+        title: "Fix the errors, then check again",
+        steps: [
+          "Select each error in the checker.",
+          "Follow the steps it gives."
+        ],
+        next: { label: "I fixed them: check again", to: "check" }
+      },
+      r_publish: {
+        type: "result",
+        tree: "Final check",
+        kind: "action",
+        title: "You are ready to publish",
+        steps: [
+          "Publish or share your content.",
+          "Keep the accessible original file."
+        ]
+      },
+      r_contact: {
+        type: "result",
+        tree: "Final check",
+        kind: "stop",
+        title: "Ask for help before you publish",
+        steps: [
+          "Do not publish yet.",
+          "Contact [named person]. Tell them which errors you see."
+        ]
+      }
+    };
+
+    /* =========================================================
+       ENGINE
+       ========================================================= */
+
+    const KIND_LABELS = { action: "What to do", stop: "Stop: get help first", route: "Go to another guide" };
+
+    const state = { current: START, history: [] };
+
+    const el = {
+      card: document.getElementById("card"),
+      tree: document.getElementById("tree-name"),
+      count: document.getElementById("step-count"),
+      back: document.getElementById("back-btn"),
+      restart: document.getElementById("restart-btn"),
+      history: document.getElementById("history"),
+      historyList: document.getElementById("history-list")
+    };
+
+    // Write text safely, and show [placeholders] in a dashed box.
+    function setText(target, text) {
+      target.textContent = "";
+      const parts = String(text).split(/(\[[^\]]+\])/);
+      parts.forEach(function (part) {
+        if (/^\[[^\]]+\]$/.test(part)) {
+          const span = document.createElement("span");
+          span.className = "placeholder";
+          span.textContent = part;
+          target.appendChild(span);
+        } else if (part) {
+          target.appendChild(document.createTextNode(part));
+        }
+      });
+    }
+
+    function make(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) setText(node, text);
+      return node;
+    }
+
+    function go(next, answer) {
+      if (!nodes[next]) {
+        console.error("Missing node: " + next);
+        return;
+      }
+      state.history.push({ id: state.current, answer: answer });
+      state.current = next;
+      render(true);
+    }
+
+    function back() {
+      const prev = state.history.pop();
+      if (!prev) return;
+      state.current = prev.id;
+      render(true);
+    }
+
+    function restart() {
+      state.history = [];
+      state.current = START;
+      render(true);
+    }
+
+    function renderQuestion(node) {
+      el.card.className = "card";
+      el.card.appendChild(make("h2", "", node.title)).id = "step-heading";
+      if (node.help) el.card.appendChild(make("p", "help", node.help));
+
+      const group = make("div", "options" + (node.options.length === 2 ? " two" : ""));
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-labelledby", "step-heading");
+
+      node.options.forEach(function (opt) {
+        const btn = make("button", "choice");
+        btn.type = "button";
+        btn.appendChild(make("span", "label", opt.label));
+        if (opt.detail) btn.appendChild(make("span", "detail", opt.detail));
+        const answerText = opt.detail ? opt.label + " – " + opt.detail : opt.label;
+        btn.addEventListener("click", function () { go(opt.next, answerText); });
+        group.appendChild(btn);
+      });
+      el.card.appendChild(group);
+    }
+
+    function renderResult(node) {
+      el.card.className = "card kind-" + node.kind;
+      el.card.appendChild(make("p", "kind-label", KIND_LABELS[node.kind]));
+      el.card.appendChild(make("h2", "", node.title)).id = "step-heading";
+
+      if (node.steps && node.steps.length) {
+        const list = make("ol", "steps");
+        node.steps.forEach(function (s) { list.appendChild(make("li", "", s)); });
+        el.card.appendChild(list);
+      }
+
+      if (node.note) el.card.appendChild(make("p", "note", node.note));
+
+      if (node.basics) {
+        const box = make("div", "basics");
+        box.appendChild(make("h3", "", "The basics (for all content)"));
+        const ul = make("ul", "steps");
+        BASICS.forEach(function (b) { ul.appendChild(make("li", "", b)); });
+        box.appendChild(ul);
+        el.card.appendChild(box);
+      }
+
+      if (node.next) {
+        const btn = make("button", "primary", node.next.label + " →");
+        btn.type = "button";
+        btn.addEventListener("click", function () { go(node.next.to, "Continued"); });
+        el.card.appendChild(btn);
+      }
+    }
+
+    function renderHistory() {
+      el.historyList.textContent = "";
+      const answered = state.history.filter(function (h) {
+        return nodes[h.id].type === "question";
+      });
+      el.history.hidden = answered.length === 0;
+      answered.forEach(function (h) {
+        const li = document.createElement("li");
+        li.appendChild(make("span", "q", nodes[h.id].title + " "));
+        li.appendChild(make("strong", "", h.answer));
+        el.historyList.appendChild(li);
+      });
+    }
+
+    function render(moveFocus) {
+      const node = nodes[state.current];
+      el.card.textContent = "";
+
+      setText(el.tree, node.tree);
+      const questionsAnswered = state.history.filter(function (h) {
+        return nodes[h.id].type === "question";
+      }).length;
+      el.count.textContent = node.type === "question"
+        ? "Question " + (questionsAnswered + 1)
+        : "Result";
+
+      if (node.type === "question") renderQuestion(node);
+      else renderResult(node);
+
+      el.back.disabled = state.history.length === 0;
+      renderHistory();
+
+      document.title = node.title + " – Accessibility Decision Guide (Draft)";
+
+      if (moveFocus) {
+        const heading = document.getElementById("step-heading");
+        heading.setAttribute("tabindex", "-1");
+        heading.focus();
+      }
+    }
+
+    el.back.addEventListener("click", back);
+    el.restart.addEventListener("click", restart);
+
+    render(false);
+  </script>
+</body>
+</html>
