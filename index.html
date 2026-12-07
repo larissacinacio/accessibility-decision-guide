@@ -248,8 +248,8 @@
   </header>
 
   <div class="draft-banner" role="note">
-    <strong>Draft.</strong> Do not use this guide for real decisions yet.
-    Text in dashed boxes is a placeholder.
+    <strong>Draft.</strong> 
+    
   </div>
 
   <main id="guide" tabindex="-1">
@@ -274,7 +274,7 @@
   </main>
 
   <footer>
-    Accessibility Hub · Draft v2 (general tree only) · Questions? Contact <span class="placeholder">[named person]</span>.
+    Accessibility Hub · Draft (general tree ) · Questions? Contact <span class="placeholder">[Amora Francisca]</span>.
   </footer>
 
   <script>
@@ -298,7 +298,9 @@
       "Use strong contrast between text and background.",
       "Write link text that says where the link goes. Do not write \"click here.\"",
       "Check the reading order.",
-      "Add captions to videos."
+      "Add captions to videos.",
+      "Check your content accessibility",
+      "Ask for peer feedback"
     ];
 
     const YES = "Yes";
@@ -311,9 +313,9 @@
         kind: "route",
         title: "Use the " + guide + " guide",
         steps: [
-          "The " + guide + " guide is not ready yet.",
+          "Go to " + guide + " guide (link).",
           "For now, apply the basics below.",
-          "If you are not sure, contact [named person]."
+          "If you are not sure, contact [Amora Francisca]."
         ],
         note: note,
         basics: true,
@@ -341,7 +343,7 @@
         steps: [
           "Existing content has its own guide. It helps you decide what to fix first.",
           "That guide is not ready yet.",
-          "For help with existing content, contact [named person]."
+          "For help with existing content, contact [Amora Francisca]."
         ]
       },
 
@@ -375,7 +377,7 @@
         type: "question",
         tree: "New content",
         title: "Can it be a web page or an email instead of a file?",
-        help: "A file is a PDF, a Word document, or a slide deck. Web pages and emails are easier to make accessible. If you are making a video, an audio file, or a social media post, choose No.",
+        help: "A file is a ... Format x and Y are easier to make accessible. If you are making x, choose No.",
         options: [
           { label: YES, next: "r_web" },
           { label: NO, detail: "It must be a file or another format", next: "q3" }
@@ -422,7 +424,7 @@
         type: "question",
         tree: "Final check",
         title: "Before you publish: does the accessibility checker show zero errors?",
-        help: "Word and PowerPoint: Review > Check Accessibility. For web pages, email, and other formats, ask [named person] which checker to use.",
+        help: "Word and PowerPoint: Review > Check Accessibility. For web pages, email, and other formats, ask [Amora Francisca] which checker to use.",
         options: [
           { label: YES, next: "r_publish" },
           { label: NO, next: "fix" }
@@ -466,7 +468,7 @@
         title: "Ask for help before you publish",
         steps: [
           "Do not publish yet.",
-          "Contact [named person]. Tell them which errors you see."
+          "Contact [Amora Francisca]. Tell them which errors you see."
         ]
       }
     };
