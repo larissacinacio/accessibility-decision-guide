@@ -140,7 +140,27 @@
       padding-top: 1rem;
       border-top: 1px solid var(--grey-line);
     }
-    .basics h3 { margin: 0 0 0.5rem; font-size: 1.15rem; }
+    .basics h3 { margin: 0 0 0.25rem; font-size: 1.15rem; }
+    .basics .intro { margin: 0 0 0.75rem; }
+    .basics details {
+      border: 1px solid var(--grey-line);
+      border-radius: var(--radius);
+      margin-bottom: 0.5rem;
+    }
+    .basics summary {
+      cursor: pointer;
+      padding: 0.6rem 0.9rem;
+      font-weight: 700;
+    }
+    .basics summary:focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 2px;
+    }
+    .basics details[open] summary { border-bottom: 1px solid var(--grey-line); }
+    .basics .topic-body { padding: 0.75rem 0.9rem 0.25rem; }
+    .basics .topic-body p { margin: 0 0 0.5rem; }
+    a { color: var(--ink); text-decoration: underline; }
+    a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
     /* ---------- Buttons ---------- */
     .options {
@@ -226,7 +246,6 @@
       padding: 0 0.25rem;
       border: 1px dashed var(--grey-dark);
       border-radius: 3px;
-      white-space: nowrap;
     }
 
     footer {
@@ -248,8 +267,8 @@
   </header>
 
   <div class="draft-banner" role="note">
-    <strong>Draft.</strong> 
-    
+    <strong>Draft.</strong> Do not use this guide for real decisions yet.
+    Text in dashed boxes is a placeholder.
   </div>
 
   <main id="guide" tabindex="-1">
@@ -274,7 +293,7 @@
   </main>
 
   <footer>
-    Accessibility Hub · Draft (general tree ) · Questions? Contact <span class="placeholder">[Amora Francisca]</span>.
+    Accessibility Hub · Draft v8 (general tree) · Questions? Contact <span class="placeholder">[named person]</span>.
   </footer>
 
   <script>
@@ -285,37 +304,113 @@
        Question node:
          { type: "question", tree, title, help, options: [ { label, detail, next } ] }
        Result node:
-         { type: "result", tree, kind: "action" | "stop", title,
+         { type: "result", tree, kind: "action" | "stop" | "route", title,
            steps: [...], note, basics: true/false,
            next: { label, to } }   <- optional "continue" button
+
+       v3 changes (meeting with Virginia, Dec 2026):
+         - Two paths: content that exists / new content.
+         - New content starts from the product ("What do you need to make?"),
+           not from "Will people see it on a screen?".
+         - "How will people get it?" asked for products that can be printed.
+           Print only -> accessible original + alternative format on request.
+         - Existing content: priority by use (service-related first, archival last).
        ========================================================= */
 
     const START = "start";
 
-    const BASICS = [
-      "Use real headings (Heading 1, Heading 2) in order.",
-      "Add alt text to each image.",
-      "Use strong contrast between text and background.",
-      "Write link text that says where the link goes. Do not write \"click here.\"",
-      "Check the reading order.",
-      "Add captions to videos.",
-      "Check your content accessibility",
-      "Ask for peer feedback"
+    /* Quick tips ("Where to start"). Shown on result cards with basics: true.
+       Each tip item is text, or { text, link: { label, url } }.
+       Empty url = link not set yet (shows a placeholder). */
+    const HANDBOOK = { label: "Digital Accessibility Handbook", url: "" };
+
+    const TIPS = [
+      {
+        topic: "Headings",
+        intro: "The correct use of headings improves the organization of content and makes navigation easier for all users.",
+        items: [
+          "Use real headings in all documents (for example, H1, H2, H3). Screen readers use headings as structural cues.",
+          "Use Heading 1 (H1) once, for the title of your web page or document.",
+          "Use Heading 2 (H2) for main section titles.",
+          "Use Heading 3 (H3) for subsections or subtopics within H2 sections."
+        ],
+        guide: { label: "Headings Guide", url: "" }
+      },
+      {
+        topic: "Links",
+        intro: "Link text is the clickable text users interact with to navigate the web.",
+        items: [
+          "Write link text that says where the link goes. Avoid link text like \u201cclick here\u201d or \u201chere\u201d.",
+          "Keep link text descriptive, but short.",
+          "Avoid using long web addresses as your link text.",
+          "Use the same link text only for links that go to the same place."
+        ],
+        guide: { label: "Link Guide", url: "" }
+      },
+      {
+        topic: "Alt text",
+        intro: "Alt text, short for alternative text, is a brief, invisible description of an image. It gives the purpose or information in the image to people who use screen readers.",
+        items: [
+          "Keep alt text concise but descriptive, and under 120 characters.",
+          "Describe the image briefly but keep it meaningful. For example, for a photo of pancakes, \u201cpancakes\u201d is okay, but \u201ca stack of pancakes topped with berries and powdered sugar\u201d is better.",
+          "Do not add phrases like \u201cimage of\u201d or \u201cpicture of\u201d. Screen readers already tell users that there is an image.",
+          "Do not use images of text. Screen readers rely on text, and images of text are invisible to them."
+        ],
+        guide: { label: "Alt Text Guide", url: "" }
+      },
+      {
+        topic: "Tables",
+        intro: "Tables must be used on purpose and formatted correctly to work with screen readers and other assistive technologies.",
+        items: [
+          "Use tables only for true tabular data.",
+          "Use simple tables. Split complex tables into several simple tables.",
+          "Set header rows in the table settings of your software.",
+          "Do not use tables to arrange the visual layout of a page."
+        ],
+        guide: { label: "Tables Guide", url: "" }
+      },
+      {
+        topic: "Color contrast",
+        intro: "The way we use color also affects digital accessibility.",
+        items: [
+          "Make sure text has enough contrast with its background. The minimum contrast ratio is 4.5:1 for normal text and 3:1 for large text.",
+          { text: "CAES and UGA Extension website and Canva templates have accessible color schemes built in: ", link: { label: "CAES Templates", url: "" } },
+          { text: "Use the WebAIM tool to check your colors: ", link: { label: "WebAIM Color Contrast Checker", url: "https://webaim.org/resources/contrastchecker/" } },
+          "Do not use color alone to convey information. For graphs and charts, include a text description or a table."
+        ],
+        guide: { label: "Colors Guide", url: "" }
+      },
+      {
+        topic: "Video and audio",
+        intro: "Accessible video and audio make your content inclusive for all users.",
+        items: [
+          "Use live captions for real-time presentations. They are essential for people with hearing impairments, and they also help people in noisy places, people with audio problems, and people who prefer to read along.",
+          "If you host a video online, choose a platform that gives auto-captions. YouTube is our recommended host.",
+          "Include a text transcript with podcast episodes and other audio content.",
+          "If your podcast or audio content is on external platforms, put a link to the transcript in the show notes."
+        ],
+        guide: { label: "Audio and Video Guide", url: "" }
+      }
+    ];
+
+    const FIX_ORDER = [
+      "Best: replace the PDF or file with a web page or an email.",
+      "If it must stay a file: fix the original Word or PowerPoint file and share that file."
+      // TODO: advice for people who only have the PDF (no original file). See sketches doc, open questions.
     ];
 
     const YES = "Yes";
     const NO = "No";
 
-    function routeTo(guide, note) {
+    function routeTo(guide, note, url) {
       return {
         type: "result",
         tree: "New content",
         kind: "route",
         title: "Use the " + guide + " guide",
         steps: [
-          "Go to " + guide + " guide (link).",
-          "For now, apply the basics below.",
-          "If you are not sure, contact [Amora Francisca]."
+          { text: "Check the ", link: { label: guide + " guide", url: url || "" } },
+          "If you are not sure, contact [named person]."
         ],
         note: note,
         basics: true,
@@ -323,41 +418,138 @@
       };
     }
 
+    // "How will people get it?" for products that can be printed.
+    function shareQuestion(digitalNext, help) {
+      return {
+        type: "question",
+        tree: "New content",
+        title: "How will people get it?",
+        help: help || "Choose the main way you will share it.",
+        options: [
+          { label: "On paper only", detail: "I will print it, hand it out, or mail it", next: "r_print" },
+          { label: "Digitally, or both", detail: "Email, website, shared folder, social media, or digital and paper", next: digitalNext }
+        ]
+      };
+    }
+
     const nodes = {
-      /* ---------- Q0: Start ---------- */
+      /* ---------- Start ---------- */
       start: {
         type: "question",
         tree: "Getting started",
         title: "Does this content already exist?",
-        help: "Content is anything you share: a flyer, a fact sheet, slides, a video, a web page, or a social media post.",
+        help: "Content is anything you share: a newsletter, a flyer, a fact sheet, slides, a video, a web page, or a social media post.",
         options: [
-          { label: YES, detail: "It exists already", next: "r_existing" },
-          { label: NO, detail: "I am making something new", next: "q1" }
-        ]
-      },
-      r_existing: {
-        type: "result",
-        tree: "Getting started",
-        kind: "route",
-        title: "Use the \"Where to start\" guide",
-        steps: [
-          "Existing content has its own guide. It helps you decide what to fix first.",
-          "That guide is not ready yet.",
-          "For help with existing content, contact [Amora Francisca]."
+          { label: YES, detail: "It exists already", next: "ex1" },
+          { label: NO, detail: "I am making something new", next: "n1" }
         ]
       },
 
-      /* ---------- Q1: Screen or print ---------- */
-      q1: {
+      /* =====================================================
+         PATH A: CONTENT THAT EXISTS
+         Short version. The full "Where to start" guide comes in spring.
+         ===================================================== */
+      ex1: {
         type: "question",
-        tree: "New content",
-        title: "Will people see it on a screen?",
-        help: "For example: on a website, in an email, in an online course, in a shared folder, or on social media.",
+        tree: "Content that exists",
+        title: "Do people still need this content?",
+        help: "For example: Is the event over? Is the information out of date? Is there a newer version?",
         options: [
-          { label: YES, next: "q2" },
-          { label: NO, detail: "It is for print only", next: "r_print" }
+          { label: YES, next: "ex2" },
+          { label: NO, detail: "It is old, replaced, or not used", next: "r_ex_archive" }
         ]
       },
+      ex2: {
+        type: "question",
+        tree: "Content that exists",
+        title: "Do people use it now to get a service?",
+        help: "For example: a registration page, an application, a form, a program schedule, or a current fact sheet.",
+        options: [
+          { label: YES, next: "r_ex_p1" },
+          { label: NO, next: "ex3" }
+        ]
+      },
+      ex3: {
+        type: "question",
+        tree: "Content that exists",
+        title: "Is it public, and do many people use it?",
+        help: "For example: a popular page on your website, or a handout you give at every event.",
+        options: [
+          { label: YES, next: "r_ex_p2" },
+          { label: NO, next: "r_ex_p3" }
+        ]
+      },
+      r_ex_archive: {
+        type: "result",
+        tree: "Content that exists",
+        kind: "action",
+        title: "Archive it or remove it",
+        steps: [
+          "Do not fix this content.",
+          "Remove it from public pages, or move it to an archive area.",
+          "Ask [named person] to confirm before you archive or delete it."
+        ],
+        note: "Archived content must stay in a marked archive area. Do not change it after you archive it. If someone asks for it, make an accessible version for that person."
+      },
+      r_ex_p1: {
+        type: "result",
+        tree: "Content that exists",
+        kind: "action",
+        title: "Fix this first",
+        steps: ["People use this content to get a service. Fix or replace it before any other content."].concat(FIX_ORDER),
+        basics: true,
+        next: { label: "Next: final check", to: "check" }
+      },
+      r_ex_p2: {
+        type: "result",
+        tree: "Content that exists",
+        kind: "action",
+        title: "Fix this next",
+        steps: ["First, fix content that people use to get a service, such as forms, registration pages, and program schedules. Then fix this content."].concat(FIX_ORDER),
+        basics: true,
+        next: { label: "Next: final check", to: "check" }
+      },
+      r_ex_p3: {
+        type: "result",
+        tree: "Content that exists",
+        kind: "action",
+        title: "Fix it on request or when you update it",
+        steps: [
+          "You do not need to fix this content now.",
+          "If someone asks for an accessible version, give it to them quickly.",
+          "When you update this content, make it accessible."
+        ],
+        basics: true
+      },
+
+      /* =====================================================
+         PATH B: NEW CONTENT
+         Starts from the product the user has in mind.
+         ===================================================== */
+      n1: {
+        type: "question",
+        tree: "New content",
+        title: "What do you need to make?",
+        help: "Choose the closest match.",
+        options: [
+          { label: "A newsletter", detail: "For example: a monthly 4-H newsletter", next: "share_news" },
+          { label: "A flyer, fact sheet, or handout", next: "share_flyer" },
+          { label: "Class or training material", next: "share_class" },
+          { label: "A presentation", detail: "Slides for a talk or a workshop", next: "rt_slides" },
+          { label: "An email message", next: "r_email" },
+          { label: "A web page", next: "r_web" },
+          { label: "A video or audio file", next: "rt_media" },
+          { label: "A social media post", next: "rt_social" },
+          { label: "A form or a survey", next: "rt_forms" },
+          { label: "Something else", next: "r_other" }
+        ]
+      },
+
+      /* ---------- How will people get it? (print-only branch) ---------- */
+      share_news: shareQuestion("news_send"),
+      share_flyer: shareQuestion("flyer_web"),
+      share_class: shareQuestion("class_format", "Choose the main way participants will get it."),
+
       r_print: {
         type: "result",
         tree: "New content",
@@ -365,23 +557,91 @@
         title: "Print only: keep an accessible original",
         steps: [
           "Save the original file (Word, PowerPoint, or Canva).",
-          "Make the original file accessible. Use the basics below.",
-          "If someone asks for a different format, give it to them."
+          "Make the original file accessible. Use the quick tips below.",
+          "Add this line to the printed piece: \"For another format, contact [your name and email].\"",
+          "If someone asks for another format, give it to them."
         ],
-        note: "Printed materials often go online later. An accessible original saves work.",
+        note: "Printed materials often go online later. If you post or email it later, start this guide again and choose \"Digitally, or both.\"",
         basics: true
       },
 
-      /* ---------- Q2: Web page or file ---------- */
-      q2: {
+      /* ---------- Newsletter ---------- */
+      news_send: {
+        type: "question",
+        tree: "New content",
+        title: "Will the newsletter be in the body of the email?",
+        help: "Choose Yes if readers see the newsletter when they open the email. Choose No if you attach a PDF or link to a file.",
+        options: [
+          { label: YES, detail: "It is in the email itself", next: "r_news_email" },
+          { label: NO, detail: "It is a PDF or another file", next: "r_news_file" }
+        ]
+      },
+      r_news_email: {
+        type: "result",
+        tree: "New content",
+        kind: "action",
+        title: "Build the newsletter in your email platform",
+        steps: [
+          "Use a template with built-in headings.",
+          "Do not put text inside images. For example, do not paste a flyer as a picture.",
+          "Use the quick tips below."
+        ],
+        basics: true,
+        next: { label: "Next: final check", to: "check" }
+      },
+      r_news_file: {
+        type: "result",
+        tree: "New content",
+        kind: "route",
+        title: "Put it in the email, or use the document guide",
+        steps: [
+          "A newsletter in the email body is easier to make accessible than a PDF.",
+          { text: "If you must send a file, check the ", link: { label: "document guide", url: "" } },
+          "If you are not sure, contact [named person]."
+        ],
+        basics: true,
+        next: { label: "Next: final check", to: "check" }
+      },
+
+      /* ---------- Flyer, fact sheet, handout ---------- */
+      flyer_web: {
         type: "question",
         tree: "New content",
         title: "Can it be a web page or an email instead of a file?",
-        help: "A file is a ... Format x and Y are easier to make accessible. If you are making x, choose No.",
+        help: "A file is a PDF or a Word document. Web pages and emails are easier to make accessible.",
         options: [
           { label: YES, next: "r_web" },
-          { label: NO, detail: "It must be a file or another format", next: "q3" }
+          { label: NO, detail: "It must be a file", next: "rt_doc" }
         ]
+      },
+
+      /* ---------- Class or training material ---------- */
+      class_format: {
+        type: "question",
+        tree: "New content",
+        title: "What format is the material?",
+        help: "If you use a course site, a page on that site is easier to make accessible than a file.",
+        options: [
+          { label: "Slides", next: "rt_slides" },
+          { label: "A document or a handout", next: "flyer_web" },
+          { label: "A video or audio file", next: "rt_media" },
+          { label: "A quiz, a form, or a survey", next: "rt_forms" }
+        ]
+      },
+
+      /* ---------- Direct results ---------- */
+      r_email: {
+        type: "result",
+        tree: "New content",
+        kind: "action",
+        title: "Write an accessible email",
+        steps: [
+          "Use the headings and lists in your email platform.",
+          "Put the information in the email body. Do not send a flyer as the only copy.",
+          "Use the quick tips below."
+        ],
+        basics: true,
+        next: { label: "Next: final check", to: "check" }
       },
       r_web: {
         type: "result",
@@ -389,42 +649,37 @@
         kind: "action",
         title: "Make it a web page or an email",
         steps: [
-          "Build it in WordPress or in your email platform.",
+          "Build it in WordPress, your course site, or your email platform.",
           "Use the built-in headings. Do not make text big and bold by hand.",
-          "Apply the basics below."
+          "Use the quick tips below."
         ],
         basics: true,
         next: { label: "Next: final check", to: "check" }
       },
-
-      /* ---------- Q3: Format ---------- */
-      q3: {
-        type: "question",
+      r_other: {
+        type: "result",
         tree: "New content",
-        title: "What are you making?",
-        help: "Choose the closest match.",
-        options: [
-          { label: "Slides or a presentation", next: "rt_slides" },
-          { label: "A Word document", next: "rt_word" },
-          { label: "A PDF", next: "rt_pdf" },
-          { label: "A video or audio file", next: "rt_media" },
-          { label: "A social media post", next: "rt_social" },
-          { label: "A form or a survey", next: "rt_forms" }
-        ]
+        kind: "route",
+        title: "Ask for help",
+        steps: [
+          "Contact [named person]. Tell them what you are making and how you will share it."
+        ],
+        basics: true
       },
       rt_slides: routeTo("presentations", "Agents often reuse slides. Make the file accessible even for a live talk."),
-      rt_word: routeTo("Word documents"),
-      rt_pdf: routeTo("PDF", "Before you make a PDF, ask: can this be a web page or an email instead?"),
+      rt_doc: routeTo("document", "Use a Word document when you can. Avoid PDF."),
       rt_media: routeTo("video and audio", "Videos need captions. Audio needs a transcript."),
       rt_social: routeTo("social media"),
       rt_forms: routeTo("forms and surveys", "Forms are high priority. People use forms to get services."),
 
-      /* ---------- Q4: Final check ---------- */
+      /* =====================================================
+         FINAL CHECK (both paths)
+         ===================================================== */
       check: {
         type: "question",
         tree: "Final check",
         title: "Before you publish: does the accessibility checker show zero errors?",
-        help: "Word and PowerPoint: Review > Check Accessibility. For web pages, email, and other formats, ask [Amora Francisca] which checker to use.",
+        help: "Word and PowerPoint: Review > Check Accessibility. For web pages, email, and other formats, ask [named person] which checker to use.",
         options: [
           { label: YES, next: "r_publish" },
           { label: NO, next: "fix" }
@@ -468,7 +723,7 @@
         title: "Ask for help before you publish",
         steps: [
           "Do not publish yet.",
-          "Contact [Amora Francisca]. Tell them which errors you see."
+          "Contact [named person]. Tell them which errors you see."
         ]
       }
     };
@@ -558,6 +813,53 @@
       el.card.appendChild(group);
     }
 
+    // A link that opens in a new window, or a placeholder if no URL is set yet.
+    function makeLink(link) {
+      if (!link.url) return make("span", "", link.label + " [link to add]");
+      const a = document.createElement("a");
+      a.href = link.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = link.label + " (opens in a new window)";
+      return a;
+    }
+
+    function renderTips() {
+      const box = make("div", "basics");
+      box.appendChild(make("h3", "", "Where to start: quick tips"));
+      const intro = make("p", "intro", "Small changes make a big difference. Use these tips for a wide variety of materials. This guide is also in the ");
+      intro.appendChild(makeLink(HANDBOOK));
+      intro.appendChild(document.createTextNode("."));
+      box.appendChild(intro);
+
+      TIPS.forEach(function (t) {
+        const d = document.createElement("details");
+        d.appendChild(make("summary", "", t.topic));
+        const body = make("div", "topic-body");
+        body.appendChild(make("p", "", t.intro));
+        const ol = make("ol", "steps");
+        t.items.forEach(function (item) {
+          const li = document.createElement("li");
+          if (typeof item === "string") {
+            setText(li, item);
+          } else {
+            li.appendChild(document.createTextNode(item.text));
+            li.appendChild(makeLink(item.link));
+            li.appendChild(document.createTextNode("."));
+          }
+          ol.appendChild(li);
+        });
+        body.appendChild(ol);
+        const more = make("p", "", "For more information, go to our ");
+        more.appendChild(makeLink(t.guide));
+        more.appendChild(document.createTextNode("."));
+        body.appendChild(more);
+        d.appendChild(body);
+        box.appendChild(d);
+      });
+      return box;
+    }
+
     function renderResult(node) {
       el.card.className = "card kind-" + node.kind;
       el.card.appendChild(make("p", "kind-label", KIND_LABELS[node.kind]));
@@ -565,20 +867,20 @@
 
       if (node.steps && node.steps.length) {
         const list = make("ol", "steps");
-        node.steps.forEach(function (s) { list.appendChild(make("li", "", s)); });
+        node.steps.forEach(function (s) {
+          if (typeof s === "string") { list.appendChild(make("li", "", s)); return; }
+          const li = document.createElement("li");
+          li.appendChild(document.createTextNode(s.text));
+          li.appendChild(makeLink(s.link));
+          li.appendChild(document.createTextNode("."));
+          list.appendChild(li);
+        });
         el.card.appendChild(list);
       }
 
       if (node.note) el.card.appendChild(make("p", "note", node.note));
 
-      if (node.basics) {
-        const box = make("div", "basics");
-        box.appendChild(make("h3", "", "The basics (for all content)"));
-        const ul = make("ul", "steps");
-        BASICS.forEach(function (b) { ul.appendChild(make("li", "", b)); });
-        box.appendChild(ul);
-        el.card.appendChild(box);
-      }
+      if (node.basics) el.card.appendChild(renderTips());
 
       if (node.next) {
         const btn = make("button", "primary", node.next.label + " →");
